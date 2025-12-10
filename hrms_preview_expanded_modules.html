@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HRMS — All-in-One Demo</title>
+  <style>
+    :root{--accent:#2563eb;--muted:#6b7280;--bg:#f8fafc;--card:#fff}
+    *{box-sizing:border-box}html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:#0f172a}
+    .app{min-height:100vh;display:flex}
+    .sidebar{width:260px;padding:16px;background:linear-gradient(180deg,#ffffff,#f1f5f9);border-right:1px solid #e6edf3}
+    .brand{font-weight:700;margin-bottom:12px}
+    nav ul{list-style:none;padding:0}
+    nav li{margin:6px 0}
+    nav a{color:inherit;text-decoration:none}
+    .main{flex:1;padding:16px}
+    .card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 2px 6px rgba(2,6,23,.04);margin-bottom:12px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    input,select,textarea{width:100%;padding:8px;border:1px solid #e6eef6;border-radius:8px;margin-top:6px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid #f1f5f9}
+    .btn{background:var(--accent);color:white;padding:8px 10px;border-radius:8px;border:0;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid #e6eef6;color:var(--muted)}
+    .muted{color:var(--muted);font-size:.9rem}
+    .hidden{display:none}
+    .small{font-size:.9rem;color:var(--muted)}
+    .file-thumb{max-width:120px;max-height:80px;border-radius:6px;border:1px solid #e6eef6}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">HRMS — All-in-One Demo</div>
+      <nav>
+        <ul>
+          <li><a href="#" data-section="dashboard">Dashboard</a></li>
+          <li><a href="#" data-section="employees">Employees</a></li>
+          <li><a href="#" data-section="punch">Daily Punch</a></li>
+          <li><a href="#" data-section="monthly">Monthly Attendance</a></li>
+          <li><a href="#" data-section="payslip">Payslip</a></li>
+          <li><a href="#" data-section="expenses">Expenses</a></li>
+          <li><a href="#" data-section="leaves">Leave Management</a></li>
+          <li><a href="#" data-section="payroll">Payroll</a></li>
+          <li><a href="#" data-section="tasks">Task Assign</a></li>
+          <li><a href="#" data-section="recruit">Recruitment</a></li>
+          <li><a href="#" data-section="announce">Announcements</a></li>
+          <li style="margin-top:12px"><a href="#" id="logoutBtn">Logout</a></li>
+        </ul>
+      </nav>
+      <div style="margin-top:18px">
+        <div class="small">Demo credentials</div>
+        <div class="small">Admin: admin / admin123</div>
+        <div class="small">Employees: EMP001/pass1, EMP002/pass2</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Auth screen -->
+      <div id="authCard" class="card">
+        <h3>Login</h3>
+        <input id="authCode" placeholder="Employee code or 'admin'" />
+        <input id="authPass" type="password" placeholder="Password" />
+        <div style="margin-top:8px"><button id="loginBtn" class="btn">Login</button></div>
+        <div id="authMsg" class="muted"></div>
+      </div>
+
+      <!-- App content (hidden until login) -->
+      <div id="appContent" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h2 id="welcome">Welcome</h2>
+              <div id="roleBadge" class="small"></div>
+            </div>
+            <div>
+              <button id="openAddEmp" class="btn ghost">Add Employee</button>
+            </div>
+          </div>
+        </div>
+
+        <section id="dashboard" class="card section">
+          <h3>Dashboard</h3>
+          <div class="grid" style="margin-top:8px">
+            <div style="grid-column:span 4" class="card"><div>Employees <div id="statEmp" style="font-weight:700"></div></div></div>
+            <div style="grid-column:span 4" class="card"><div>Present Today <div id="statPresent" style="font-weight:700"></div></div></div>
+            <div style="grid-column:span 4" class="card"><div>Pending Expenses <div id="statExpenses" style="font-weight:700"></div></div></div>
+          </div>
+        </section>
+
+        <section id="employees" class="card section hidden">
+          <h3>Employees</h3>
+          <table><thead><tr><th>Name</th><th>Code</th><th>Role</th><th>Mobile</th><th>Start</th><th>Salary</th><th></th></tr></thead><tbody id="empTbody"></tbody></table>
+        </section>
+
+        <section id="punch" class="card section hidden">
+          <h3>Daily Punch</h3>
+          <div><button id="punchIn" class="btn">Punch In</button> <button id="punchOut" class="btn ghost">Punch Out</button></div>
+          <div id="punchLog" class="small" style="margin-top:8px"></div>
+        </section>
+
+        <section id="monthly" class="card section hidden">
+          <h3>Monthly Attendance</h3>
+          <div id="monthlyReport" class="small"></div>
+        </section>
+
+        <section id="payslip" class="card section hidden">
+          <h3>Payslip</h3>
+          <select id="payslipSel"></select>
+          <button id="genPayslip" class="btn" style="margin-top:8px">Generate Payslip</button>
+          <div id="payslipArea" style="margin-top:8px"></div>
+        </section>
+
+        <section id="expenses" class="card section hidden">
+          <h3>Expenses</h3>
+          <div style="display:flex;gap:12px">
+            <div style="flex:1">
+              <h4>Submit Expense</h4>
+              <input id="expTitle" placeholder="Title" />
+              <input id="expAmount" type="number" placeholder="Amount" />
+              <input id="expFile" type="file" accept="image/*,application/pdf" />
+              <button id="submitExp" class="btn" style="margin-top:8px">Submit</button>
+            </div>
+            <div style="width:360px">
+              <h4>Admin Review</h4>
+              <div id="expList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="leaves" class="card section hidden">
+          <h3>Leave Management</h3>
+          <div style="display:flex;gap:12px">
+            <div style="flex:1">
+              <input id="leaveCode" placeholder="Employee code" />
+              <input id="leaveFrom" type="date" />
+              <input id="leaveTo" type="date" />
+              <select id="leaveType"><option>Sick</option><option>Casual</option><option>Paid</option></select>
+              <button id="applyLeave" class="btn" style="margin-top:8px">Apply</button>
+            </div>
+            <div style="width:360px"><h4>Pending</h4><div id="leaveList"></div></div>
+          </div>
+        </section>
+
+        <section id="payroll" class="card section hidden">
+          <h3>Payroll</h3>
+          <select id="payEmp"></select>
+          <input id="paySalary" type="number" placeholder="Salary" />
+          <button id="saveSalary" class="btn" style="margin-top:8px">Save Salary</button>
+          <div id="payMsg" class="small" style="margin-top:6px"></div>
+        </section>
+
+        <section id="tasks" class="card section hidden">
+          <h3>Task Assign</h3>
+          <input id="taskTitle" placeholder="Title" />
+          <input id="taskTo" placeholder="Assign to (EMP code)" />
+          <textarea id="taskDesc" rows="3" placeholder="Description"></textarea>
+          <button id="assignTask" class="btn" style="margin-top:8px">Assign</button>
+          <div id="taskList" style="margin-top:8px"></div>
+        </section>
+
+        <section id="recruit" class="card section hidden">
+          <h3>Recruitment</h3>
+          <input id="jobTitle" placeholder="Job title" />
+          <textarea id="jobDesc" rows="3" placeholder="Description"></textarea>
+          <button id="postJob" class="btn" style="margin-top:8px">Post Job</button>
+          <div id="jobList" style="margin-top:8px"></div>
+        </section>
+
+        <section id="announce" class="card section hidden">
+          <h3>Announcements</h3>
+          <input id="annTitle" placeholder="Title" />
+          <textarea id="annBody" rows="3" placeholder="Announcement"></textarea>
+          <button id="postAnn" class="btn" style="margin-top:8px">Post</button>
+          <div id="annList" style="margin-top:8px"></div>
+        </section>
+
+      </div>
+
+      <!-- Add/Edit modal -->
+      <div id="modal" class="card hidden" style="position:fixed;right:20px;bottom:20px;width:360px">
+        <h4 id="modalTitle">Add Employee</h4>
+        <input id="mName" placeholder="Name" />
+        <input id="mRole" placeholder="Role" />
+        <input id="mCode" placeholder="Emp Code" />
+        <input id="mMobile" placeholder="Mobile" />
+        <input id="mStart" type="date" />
+        <input id="mPass" placeholder="Password" />
+        <input id="mSalary" type="number" placeholder="Salary" />
+        <div style="display:flex;gap:8px;margin-top:8px"><button id="saveEmp" class="btn">Save</button><button id="closeModal" class="btn ghost">Close</button></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // All-in-one client-side HRMS (demo) — localStorage-based
+    const qs = id => document.querySelector(id);
+    const $ = id => document.getElementById(id);
+
+    // Data stores
+    let employees = JSON.parse(localStorage.getItem('hr_employees') || '[]');
+    if(!employees.length){
+      employees = [
+        {id:1,name:'Asha Verma',role:'Developer',empcode:'EMP001',password:'pass1',mobile:'9876543210',start:'2023-07-01',salary:40000},
+        {id:2,name:'Ravi Kumar',role:'HR',empcode:'EMP002',password:'pass2',mobile:'9123456780',start:'2020-01-15',salary:45000}
+      ];
+      localStorage.setItem('hr_employees', JSON.stringify(employees));
+    }
+    let attendance = JSON.parse(localStorage.getItem('hr_attendance') || '{}'); // {empcode: [{type,time}]}
+    let expenses = JSON.parse(localStorage.getItem('hr_expenses') || '[]'); // {id,empcode,title,amount,fileName,fileData,date,status}
+    let leaves = JSON.parse(localStorage.getItem('hr_leaves') || '[]'); // {id,empcode,from,to,type,reason,status}
+    let tasks = JSON.parse(localStorage.getItem('hr_tasks') || '[]');
+    let jobs = JSON.parse(localStorage.getItem('hr_jobs') || '[]');
+    let announcements = JSON.parse(localStorage.getItem('hr_ann') || '[]');
+
+    let currentUser = null;
+
+    // UI elements
+    const sections = document.querySelectorAll('[data-section], .section');
+    function showSection(id){
+      document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+      const el = document.getElementById(id);
+      if(el) el.classList.remove('hidden');
+    }
+
+    // Navigation wiring
+    document.querySelectorAll('.sidebar a[data-section]').forEach(a=>a.addEventListener('click', (e)=>{ e.preventDefault(); const sec = a.dataset.section; if(sec==='employees' && currentUser?.role!=='admin'){ alert('Admin only'); return;} showSection(sec); if(sec==='monthly') renderMonthly(); }));
+
+    // Auth
+    $('loginBtn').addEventListener('click', ()=>{
+      const code = $('authCode').value.trim(); const pass = $('authPass').value;
+      if(code==='admin' && pass==='admin123'){ currentUser = {role:'admin',name:'Administrator',empcode:'admin'}; }
+      else{
+        const emp = employees.find(e=>e.empcode===code && e.password===pass);
+        if(emp) currentUser = {role:'employee', name:emp.name, empcode:emp.empcode};
+      }
+      if(!currentUser){ $('authMsg').textContent='Invalid credentials'; return; }
+      $('authCard').classList.add('hidden'); $('appContent').classList.remove('hidden'); $('welcome').textContent = `Welcome, ${currentUser.name}`; $('roleBadge').textContent = currentUser.role; renderAll();
+    });
+    $('logoutBtn').addEventListener('click', ()=>{ location.reload(); });
+
+    // Render helpers
+    function saveAll(){ localStorage.setItem('hr_employees', JSON.stringify(employees)); localStorage.setItem('hr_attendance', JSON.stringify(attendance)); localStorage.setItem('hr_expenses', JSON.stringify(expenses)); localStorage.setItem('hr_leaves', JSON.stringify(leaves)); localStorage.setItem('hr_tasks', JSON.stringify(tasks)); localStorage.setItem('hr_jobs', JSON.stringify(jobs)); localStorage.setItem('hr_ann', JSON.stringify(announcements)); }
+
+    function renderAll(){ renderStats(); renderEmployees(); renderPunchLog(); renderMonthly(); renderPayslipSelect(); renderExpenses(); renderLeaves(); renderTasks(); renderJobs(); renderAnnouncements(); populatePayrollSelect(); }
+
+    function renderStats(){ $('statEmp').textContent = employees.length; const today = new Date().toISOString().slice(0,10); const present = employees.filter(e=>{ const arr = attendance[e.empcode]||[]; const todayArr = arr.filter(r=>r.time.startsWith(today)); return todayArr.some(x=>x.type==='IN') && todayArr.some(x=>x.type==='OUT'); }).length; $('statPresent').textContent = present; $('statExpenses').textContent = expenses.filter(x=>x.status==='Pending').length; }
+
+    function renderEmployees(){ const tbody = $('empTbody'); tbody.innerHTML=''; employees.forEach(e=>{ const tr = document.createElement('tr'); tr.innerHTML = `<td>${e.name}</td><td>${e.empcode}</td><td>${e.role}</td><td>${e.mobile||''}</td><td>${e.start||''}</td><td>${e.salary||''}</td><td>${currentUser.role==='admin'?`<button class='btn ghost' onclick="editEmp('${e.empcode}')">Edit</button>`:''}</td>`; tbody.appendChild(tr); }); }
+
+    window.editEmp = function(code){ const e = employees.find(x=>x.empcode===code); if(!e) return; $('modal').classList.remove('hidden'); $('modalTitle').textContent='Edit Employee'; $('mName').value=e.name; $('mRole').value=e.role; $('mCode').value=e.empcode; $('mMobile').value=e.mobile||''; $('mStart').value=e.start||''; $('mPass').value=e.password||''; $('mSalary').value=e.salary||''; }
+
+    $('openAddEmp').addEventListener('click', ()=>{ $('modal').classList.remove('hidden'); $('modalTitle').textContent='Add Employee'; $('mName').value=''; $('mRole').value=''; $('mCode').value=`EMP${(employees.length+1).toString().padStart(3,'0')}`; $('mMobile').value=''; $('mStart').value=''; $('mPass').value=''; $('mSalary').value=''; });
+    $('closeModal').addEventListener('click', ()=>$('modal').classList.add('hidden'));
+
+    $('saveEmp').addEventListener('click', ()=>{
+      const obj = {name:$('mName').value, role:$('mRole').value, empcode:$('mCode').value, mobile:$('mMobile').value, start:$('mStart').value, password:$('mPass').value, salary: Number($('mSalary').value) || 0 };
+      const idx = employees.findIndex(x=>x.empcode===obj.empcode);
+      if(idx>=0){ employees[idx]= {...employees[idx],...obj }; }
+      else{ obj.id = employees.length?Math.max(...employees.map(x=>x.id))+1:1; employees.push(obj); }
+      saveAll(); renderAll(); $('modal').classList.add('hidden');
+    });
+
+    // Punch in/out
+    $('punchIn').addEventListener('click', ()=>{ if(!currentUser){alert('login');return;} const code=currentUser.empcode; attendance[code]=attendance[code]||[]; attendance[code].push({type:'IN',time:new Date().toISOString()}); saveAll(); renderPunchLog(); renderStats(); });
+    $('punchOut').addEventListener('click', ()=>{ if(!currentUser){alert('login');return;} const code=currentUser.empcode; attendance[code]=attendance[code]||[]; attendance[code].push({type:'OUT',time:new Date().toISOString()}); saveAll(); renderPunchLog(); renderStats(); });
+
+    function renderPunchLog(){ const code=currentUser?.empcode; const log = $('punchLog'); if(!code || !attendance[code]){ log.textContent='No punches yet'; return;} log.innerHTML = attendance[code].slice().reverse().map(r=>`${r.type} — ${new Date(r.time).toLocaleString()}`).join('<br>'); }
+
+    // Monthly calculation
+    function calculateMonthly(empcode, yearMonth){ const rows = attendance[empcode]||[]; const byDate={}; rows.forEach(r=>{ const d=r.time.slice(0,10); byDate[d]=byDate[d]||[]; byDate[d].push(r); }); const results=[]; Object.keys(byDate).forEach(date=>{ if(!date.startsWith(yearMonth)) return; const entries = byDate[date].sort((a,b)=>a.time.localeCompare(b.time)); let totalMs=0; let inTime=null; entries.forEach(e=>{ if(e.type==='IN') inTime=e.time; if(e.type==='OUT' && inTime){ totalMs += new Date(e.time)-new Date(inTime); inTime=null; } }); results.push({date,present: totalMs>0?1:0, hours: Math.round((totalMs/3600000)*100)/100}); }); const daysPresent = results.filter(r=>r.present).length; const totalHours = results.reduce((s,r)=>s+r.hours,0); return {daysPresent,totalHours,perDay:results}; }
+
+    function renderMonthly(){ const ym = new Date().toISOString().slice(0,7); const out = employees.map(e=>{ const c=calculateMonthly(e.empcode,ym); return `<div style="margin-bottom:6px"><strong>${e.name} (${e.empcode})</strong><div class='small'>Days: ${c.daysPresent} • Hours: ${c.totalHours}</div></div>` }).join(''); $('monthlyReport').innerHTML = out; }
+
+    // Payslip
+    function renderPayslipSelect(){ const sel = $('payslipSel'); sel.innerHTML = employees.map(e=>`<option value='${e.empcode}'>${e.name} (${e.empcode})</option>`).join(''); }
+    $('genPayslip').addEventListener('click', ()=>{ const code=$('payslipSel').value; const emp = employees.find(e=>e.empcode===code); if(!emp) return; const ym = new Date().toISOString().slice(0,7); const calc = calculateMonthly(code, ym); const basic = emp.salary||0; const allow = Math.round(basic*0.1); const ded = Math.round(basic*0.05); const net = basic+allow-ded; $('payslipArea').innerHTML = `<div><strong>Payslip - ${emp.name}</strong><div>Month: ${ym}</div><div>Days: ${calc.daysPresent}</div><div>Hours: ${calc.totalHours}</div><div>Basic: ₹${basic}</div><div>Allow: ₹${allow}</div><div>Ded: ₹${ded}</div><div style='margin-top:6px'><button id='dlPayslip' class='btn'>Download Payslip</button></div></div>`; $('dlPayslip').addEventListener('click', ()=>{ const txt = `Payslip
+${emp.name} (${emp.empcode})
+Month: ${ym}
+Days:${calc.daysPresent}
+Hours:${calc.totalHours}
+Basic:${basic}
+Allow:${allow}
+Ded:${ded}
+Net:${net}`; const blob = new Blob([txt],{type:'text/plain'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url;a.download=`${emp.empcode}_${ym}_payslip.txt`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }); });
+
+    // Expenses with attachments
+    $('submitExp').addEventListener('click', ()=>{
+      if(!currentUser){ alert('login'); return; }
+      const title=$('expTitle').value; const amt=Number($('expAmount').value)||0; const file=$('expFile').files[0];
+      if(!title || !file){ alert('Title and bill file required'); return; }
+      const reader = new FileReader(); reader.onload = function(e){ const id = Date.now(); expenses.unshift({id, empcode: currentUser.empcode, title, amount:amt, fileName: file.name, fileData: e.target.result, date: new Date().toISOString(), status:'Pending'}); saveAll(); renderExpenses(); renderStats(); alert('Expense submitted'); }; reader.readAsDataURL(file);
+    });
+
+    function renderExpenses(){ const list = $('expList'); list.innerHTML = expenses.map(exp=>{
+      const view = currentUser.role==='admin' ? `<div><strong>${exp.empcode}</strong> — ${exp.title} — ₹${exp.amount} — ${new Date(exp.date).toLocaleString()} <div><button onclick="approveExp(${exp.id})" class='btn ghost'>Approve</button> <button onclick=\"downloadExp(${exp.id})\">Download Bill</button></div></div>` : (exp.empcode===currentUser?.empcode ? `<div><strong>${exp.empcode}</strong> — ${exp.title} — ₹${exp.amount} — ${exp.status} <button onclick=\"downloadExp(${exp.id})\">Download Bill</button></div>` : '');
+      return `<div style=\"border-bottom:1px solid #f1f5f9;padding:6px 0\">${view}</div>`;
+    }).join(''); }
+
+    window.downloadExp = function(id){ const e = expenses.find(x=>x.id===id); if(!e) return; const a=document.createElement('a'); a.href=e.fileData; a.download=e.fileName; document.body.appendChild(a); a.click(); a.remove(); }
+    window.approveExp = function(id){ const idx = expenses.findIndex(x=>x.id===id); if(idx>=0){ expenses[idx].status='Approved'; saveAll(); renderExpenses(); renderStats(); } }
+
+    // Leave management
+    $('applyLeave').addEventListener('click', ()=>{ const code = $('leaveCode').value || currentUser?.empcode || 'EMP000'; const from=$('leaveFrom').value; const to=$('leaveTo').value; const type=$('leaveType').value; if(!from||!to){ alert('Select dates'); return;} const id=Date.now(); leaves.unshift({id, empcode:code, from, to, type, status:'Pending'}); saveAll(); renderLeaves(); alert('Leave applied'); });
+    function renderLeaves(){ $('leaveList').innerHTML = leaves.map(l=>`<div style='padding:6px;border-bottom:1px solid #f1f5f9'>${l.empcode} ${l.from}→${l.to} (${l.type}) — ${l.status} ${currentUser?.role==='admin'?`<div><button onclick=\"approveLeave(${l.id})\">Approve</button> <button onclick=\"rejectLeave(${l.id})\">Reject</button></div>`:''}</div>`).join(''); }
+    window.approveLeave = function(id){ const i=leaves.findIndex(x=>x.id===id); if(i>=0){ leaves[i].status='Approved'; saveAll(); renderLeaves(); } }
+    window.rejectLeave = function(id){ const i=leaves.findIndex(x=>x.id===id); if(i>=0){ leaves[i].status='Rejected'; saveAll(); renderLeaves(); } }
+
+    // Payroll management
+    function populatePayrollSelect(){ $('payEmp').innerHTML = employees.map(e=>`<option value='${e.empcode}'>${e.name} (${e.empcode})</option>`).join(''); }
+    $('saveSalary').addEventListener('click', ()=>{ const code=$('payEmp').value; const val=Number($('paySalary').value); if(!code||isNaN(val)){ $('payMsg').textContent='Select and enter numeric'; return;} const idx=employees.findIndex(x=>x.empcode===code); employees[idx].salary=val; saveAll(); $('payMsg').textContent='Saved'; renderAll(); setTimeout(()=>$('payMsg').textContent='',2000); });
+
+    function populatePayrollSelect(){ $('payEmp').innerHTML = employees.map(e=>`<option value='${e.empcode}'>${e.name} (${e.empcode})</option>`).join(''); }
+
+    // Tasks
+    $('assignTask').addEventListener('click', ()=>{ const t=$('taskTitle').value||'Untitled'; const to=$('taskTo').value||'EMP000'; tasks.unshift({id:Date.now(),title:t,to,desc:$('taskDesc').value||'',status:'Open'}); saveAll(); renderTasks(); alert('Task assigned'); });
+    function renderTasks(){ $('taskList').innerHTML = tasks.map(ts=>`<div style='padding:6px;border-bottom:1px solid #f1f5f9'>${ts.title} — ${ts.to} — ${ts.status}</div>`).join(''); }
+
+    // Recruitment
+    $('postJob').addEventListener('click', ()=>{ const t=$('jobTitle').value||'Untitled'; jobs.unshift({id:Date.now(),title:t,desc:$('jobDesc').value||''}); saveAll(); renderJobs(); alert('Job posted'); });
+    function renderJobs(){ $('jobList').innerHTML = jobs.map(j=>`<div style='padding:6px;border-bottom:1px solid #f1f5f9'>${j.title}</div>`).join(''); }
+
+    // Announcements
+    $('postAnn').addEventListener('click', ()=>{ const t=$('annTitle').value||'Announcement'; const b=$('annBody').value||''; announcements.unshift({id:Date.now(),title:t,body:b,date:new Date().toLocaleDateString()}); saveAll(); renderAnnouncements(); alert('Posted'); });
+    function renderAnnouncements(){ $('annList').innerHTML = announcements.map(a=>`<div style='padding:6px;border-bottom:1px solid #f1f5f9'><strong>${a.title}</strong><div class='small'>${a.date}</div><div class='small'>${a.body}</div></div>`).join(''); }
+
+    // Initial render
+    function populateAll(){ renderAll(); populatePayrollSelect(); renderExpenses(); }
+    populateAll();
+
+  </script>
+</body>
+</html>
